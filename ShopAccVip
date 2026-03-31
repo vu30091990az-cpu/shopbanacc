@@ -1,0 +1,174 @@
+# shopbanacc
+Web bán acc game tự động
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Đăng nhập</title>
+<style>
+body{background:#0f172a;color:white;text-align:center;font-family:Arial}
+.box{background:#1e293b;padding:20px;margin:100px auto;width:300px;border-radius:10px}
+input{width:90%;padding:10px;margin:5px}
+button{padding:10px;width:95%;background:#22c55e;border:none;color:white}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Đăng nhập</h2>
+<input id="user" placeholder="Tài khoản"><br>
+<input id="pass" type="password" placeholder="Mật khẩu"><br>
+<button onclick="login()">Đăng nhập</button>
+
+<h3>Đăng ký</h3>
+<input id="ruser" placeholder="Tài khoản"><br>
+<input id="rpass" type="password" placeholder="Mật khẩu"><br>
+<button onclick="register()">Đăng ký</button>
+</div>
+
+<script>
+function register(){
+let u=ruser.value,p=rpass.value;
+localStorage.setItem(u,p);
+alert("Đăng ký thành công");
+}
+
+function login(){
+let u=user.value,p=pass.value;
+if(localStorage.getItem(u)==p){
+localStorage.setItem("current",u);
+if(u=="admin") location="admin.html";
+else location="index.html";
+}else alert("Sai tài khoản");
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ShopBanAcc</title>
+<style>
+body{background:#0f172a;color:white;font-family:Arial}
+.card{background:#1e293b;padding:15px;margin:10px;border-radius:10px}
+button{background:#22c55e;padding:10px;border:none;color:white}
+</style>
+</head>
+<body>
+
+<h2>ShopBanAcc</h2>
+<p id="user"></p>
+<p>Số dư: <span id="money">0</span> đ</p>
+
+<div id="shop"></div>
+
+<script>
+let user=localStorage.getItem("current");
+document.getElementById("user").innerText="Xin chào: "+user;
+
+if(!localStorage.getItem(user+"_money")){
+localStorage.setItem(user+"_money",0);
+}
+
+function load(){
+let money=localStorage.getItem(user+"_money");
+document.getElementById("money").innerText=money;
+
+let data=JSON.parse(localStorage.getItem("accs")||"[]");
+
+let html="";
+data.forEach((a,i)=>{
+html+=`
+<div class="card">
+<h3>${a.name}</h3>
+<p>Giá: ${a.price}</p>
+<button onclick="buy(${i})">Mua</button>
+</div>`;
+});
+document.getElementById("shop").innerHTML=html;
+}
+
+function buy(i){
+let data=JSON.parse(localStorage.getItem("accs"));
+let money=+localStorage.getItem(user+"_money");
+
+if(money<data[i].price){
+alert("Không đủ tiền");
+return;
+}
+
+money-=data[i].price;
+localStorage.setItem(user+"_money",money);
+
+alert("Mua thành công: "+data[i].name);
+load();
+}
+
+load();
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nạp tiền</title>
+</head>
+<body style="background:#0f172a;color:white;text-align:center">
+
+<h2>Nạp tiền</h2>
+
+<input id="tien" placeholder="Nhập số tiền"><br><br>
+<button onclick="nap()">Nạp</button>
+
+<script>
+let user=localStorage.getItem("current");
+
+function nap(){
+let t=+document.getElementById("tien").value;
+let m=+localStorage.getItem(user+"_money");
+
+m+=t;
+localStorage.setItem(user+"_money",m);
+
+alert("Nạp thành công");
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin</title>
+</head>
+<body style="background:#0f172a;color:white;text-align:center">
+
+<h2>Admin - Thêm Acc</h2>
+
+<input id="name" placeholder="Tên acc"><br>
+<input id="price" placeholder="Giá"><br><br>
+
+<button onclick="add()">Thêm</button>
+
+<script>
+function add(){
+let name=document.getElementById("name").value;
+let price=document.getElementById("price").value;
+
+let data=JSON.parse(localStorage.getItem("accs")||"[]");
+
+data.push({name,price});
+
+localStorage.setItem("accs",JSON.stringify(data));
+
+alert("Đã thêm");
+}
+</script>
+
+</body>
+</html>
